@@ -71,14 +71,14 @@ export default function Admin() {
   return (
     <Stack spacing={4}>
       <Box>
-        <Typography variant="h1" sx={{ fontSize: { xs: 34, md: 46 } }}>Commissioner</Typography>
+        <Typography variant="h1" sx={{ fontSize: { xs: 36, md: 52 } }}>Commissioner</Typography>
         <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
           Record what actually happened and the standings update themselves.
         </Typography>
       </Box>
 
       <Paper sx={{ p: 3 }}>
-        <Typography variant="h4" sx={{ fontSize: 22, mb: 2 }}>Season settings</Typography>
+        <Typography variant="h3" sx={{ fontSize: 26, mb: 2.5 }}>Season settings</Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
           <TextField
             type="datetime-local" label="Picks lock at" value={lockAt}
@@ -93,7 +93,7 @@ export default function Admin() {
       </Paper>
 
       <Paper sx={{ p: 3 }}>
-        <Typography variant="h4" sx={{ fontSize: 22, mb: 0.5 }}>Results</Typography>
+        <Typography variant="h3" sx={{ fontSize: 26, mb: 0.75 }}>Results</Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5 }}>
           Leave blank until a category is decided. Player names match loosely, so "Stingley Jr" also
           credits anyone who wrote "Stingly".
@@ -130,7 +130,7 @@ export default function Admin() {
       </Paper>
 
       <Paper sx={{ p: 3 }}>
-        <Typography variant="h4" sx={{ fontSize: 22, mb: 2 }}>Members</Typography>
+        <Typography variant="h3" sx={{ fontSize: 26, mb: 2.5 }}>Members</Typography>
         <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
           <TextField
             size="small" label="Add someone" value={newMember}

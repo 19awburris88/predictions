@@ -7,6 +7,7 @@ import {
 import AddIcon from '@mui/icons-material/Add'
 import { api } from '../lib/api'
 import { useSession } from '../lib/session'
+import { BRAND } from '../theme'
 
 const STAKE_TYPES = [
   { value: 'money', label: 'Money', emoji: '💵' },
@@ -38,20 +39,29 @@ function BetCard({ bet, me, onAction }) {
 
   return (
     <Paper sx={{ p: 2.5, borderColor: isMine ? 'rgba(232,178,58,0.35)' : undefined }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1.5 }}>
-        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-          <Typography sx={{ fontWeight: 700 }}>{bet.proposer.name}</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>vs</Typography>
-          <Typography sx={{ fontWeight: 700 }}>{bet.opponent.name}</Typography>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+        <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
+          <Typography variant="h5" sx={{ fontSize: 17, color: bet.winnerId === bet.proposer.id ? 'success.main' : 'text.primary' }}>
+            {bet.proposer.name}
+          </Typography>
+          <Typography sx={{ fontFamily: '"Anton", sans-serif', fontSize: 12, color: 'text.secondary', letterSpacing: '0.06em' }}>
+            VS
+          </Typography>
+          <Typography variant="h5" sx={{ fontSize: 17, color: bet.winnerId === bet.opponent.id ? 'success.main' : 'text.primary' }}>
+            {bet.opponent.name}
+          </Typography>
         </Stack>
         <Chip size="small" label={meta.label} color={meta.color} variant={bet.status === 'settled' ? 'filled' : 'outlined'} />
       </Stack>
 
-      <Typography variant="body2" sx={{ mb: 1.5 }}>{bet.terms}</Typography>
+      <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary', lineHeight: 1.55 }}>{bet.terms}</Typography>
 
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
-        <Typography sx={{ fontSize: 18 }}>{stake.emoji}</Typography>
-        <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600 }}>{bet.stake}</Typography>
+      <Stack
+        direction="row" spacing={1.25} alignItems="center"
+        sx={{ mb: 2, py: 1, px: 1.5, bgcolor: 'rgba(245,194,68,0.07)', borderLeft: `3px solid ${BRAND.gold}` }}
+      >
+        <Typography sx={{ fontSize: 17 }}>{stake.emoji}</Typography>
+        <Typography variant="h5" sx={{ fontSize: 15, color: BRAND.gold }}>{bet.stake}</Typography>
       </Stack>
 
       {bet.status === 'settled' && (
@@ -165,7 +175,7 @@ export default function SideBets() {
     <Stack spacing={4}>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ sm: 'flex-end' }}>
         <Box>
-          <Typography variant="h1" sx={{ fontSize: { xs: 34, md: 46 } }}>Side Bets</Typography>
+          <Typography variant="h1" sx={{ fontSize: { xs: 36, md: 52 } }}>Side Bets</Typography>
           <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
             Cash, bottles, and bragging rights — settled by both parties, on the record.
           </Typography>
@@ -183,16 +193,22 @@ export default function SideBets() {
 
       {data?.ledger?.some((l) => l.won || l.lost) && (
         <Paper sx={{ p: 3 }}>
-          <Typography variant="h4" sx={{ fontSize: 22, mb: 2 }}>The Ledger</Typography>
+          <Typography variant="h3" sx={{ fontSize: 26, mb: 2.5 }}>The Ledger</Typography>
           <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,1fr)', lg: 'repeat(4,1fr)' } }}>
             {data.ledger.filter((l) => l.won || l.lost || l.open).map((l) => (
               <Box key={l.id} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-                <Typography sx={{ fontWeight: 700, mb: 0.5 }}>{l.name}</Typography>
-                <Stack direction="row" spacing={1.5}>
-                  <Typography variant="body2" sx={{ color: 'success.main' }}>{l.won}W</Typography>
-                  <Typography variant="body2" sx={{ color: 'error.main' }}>{l.lost}L</Typography>
+                <Typography variant="h5" sx={{ fontSize: 16, mb: 0.75 }}>{l.name}</Typography>
+                <Stack direction="row" spacing={1.75} alignItems="baseline">
+                  <Stack direction="row" spacing={0.4} alignItems="baseline">
+                    <Typography sx={{ fontFamily: '"Anton", sans-serif', fontSize: 24, color: 'success.main' }}>{l.won}</Typography>
+                    <Typography variant="overline" sx={{ color: 'text.secondary' }}>W</Typography>
+                  </Stack>
+                  <Stack direction="row" spacing={0.4} alignItems="baseline">
+                    <Typography sx={{ fontFamily: '"Anton", sans-serif', fontSize: 24, color: 'error.main' }}>{l.lost}</Typography>
+                    <Typography variant="overline" sx={{ color: 'text.secondary' }}>L</Typography>
+                  </Stack>
                   {l.open > 0 && (
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>{l.open} open</Typography>
+                    <Typography variant="overline" sx={{ color: BRAND.gold }}>{l.open} open</Typography>
                   )}
                 </Stack>
                 {l.spoils.length > 0 && (
@@ -223,8 +239,11 @@ export default function SideBets() {
 
       {shown.length === 0 ? (
         <Paper sx={{ p: 5, textAlign: 'center' }}>
-          <Typography sx={{ color: 'text.secondary' }}>
-            Nothing here yet. Somebody talk some trash.
+          <Typography variant="h3" sx={{ fontSize: 20, color: 'text.secondary' }}>
+            Nothing here yet
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.disabled', mt: 0.5 }}>
+            Somebody talk some trash.
           </Typography>
         </Paper>
       ) : (
