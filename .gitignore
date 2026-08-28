@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+
+# Secrets: group passcode and JWT signing key live here
+.env
+.env.local
+
+# Local SQLite database
+*.db
+*.db-journal
+backend/prisma/dev.db*

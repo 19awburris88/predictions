@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  slug      String   @unique
+  pinHash   String?
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  picks     Pick[]
+  betsProposed Bet[] @relation("BetProposer")
+  betsTaken    Bet[] @relation("BetOpponent")
+}
+
+model Pick {
+  id          Int      @id @default(autoincrement())
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId    Int
+  categoryKey String
+  value       String
+  // Admin can force a pick correct/incorrect when the loose name match gets it
+  // wrong ("Stingly" vs "Stingley Jr"). null = fall back to automatic grading.
+  overrideCorrect Boolean?
+  updatedAt   DateTime @updatedAt
+
+  @@unique([memberId, categoryKey])
+  @@index([categoryKey])
+}
+
+model Result {
+  categoryKey String   @id
+  value       String
+  settledAt   DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+// A head-to-head wager between two members — cash, a bottle, or whatever they
+// talked each other into. Lives alongside the predictions but scores separately.
+model Bet {
+  id         Int      @id @default(autoincrement())
+  terms      String
+  stake      String
+  stakeType  String   @default("other") // money | booze | other
+  status     String   @default("proposed") // proposed | active | declined | settled | void
+
+  proposer   Member   @relation("BetProposer", fields: [proposerId], references: [id], onDelete: Cascade)
+  proposerId Int
+  opponent   Member   @relation("BetOpponent", fields: [opponentId], references: [id], onDelete: Cascade)
+  opponentId Int
+
+  // Settling is two-sided: one side claims the result, the other confirms it.
+  // An admin can settle outright.
+  winnerId        Int?
+  claimedWinnerId Int?
+  claimedById     Int?
+
+  createdAt  DateTime @default(now())
+  settledAt  DateTime?
+
+  @@index([status])
+}
