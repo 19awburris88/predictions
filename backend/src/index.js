@@ -13,7 +13,23 @@ import adminRoutes from './routes/admin.js'
 const prisma = new PrismaClient()
 const app = express()
 
-app.use(cors())
+// In production only the deployed frontend may call the API; with no allow-list
+// configured (local dev) anything goes.
+const allowed = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean)
+
+app.use(
+  cors({
+    origin: allowed.length
+      ? (origin, cb) =>
+          !origin || allowed.includes(origin)
+            ? cb(null, true)
+            : cb(new Error("Origin not allowed"))
+      : true,
+  })
+)
 app.use(express.json())
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }))

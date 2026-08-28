@@ -1,0 +1,11 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# React Router owns the routes, so every path has to fall through to index.html
+# or a refresh on /picks returns a 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

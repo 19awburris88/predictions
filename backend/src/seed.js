@@ -15,6 +15,14 @@ const ADMINS = new Set(['Austin'])
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 async function main() {
+  // This runs on every deploy. Once the group exists, re-importing the CSV would
+  // clobber picks people have edited since — so bail unless explicitly forced.
+  const existing = await prisma.member.count()
+  if (existing > 0 && process.env.FORCE_SEED !== "true") {
+    console.log(`Skipping seed — ${existing} members already exist. Set FORCE_SEED=true to re-import.`)
+    return
+  }
+
   const rows = parseCsv(readFileSync(CSV_PATH, 'utf8'))
   const [header, ...body] = rows
   const columns = header.map((h) => byCsv[h.trim()] || null)

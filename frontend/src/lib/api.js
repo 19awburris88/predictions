@@ -14,9 +14,13 @@ export function clearSession() {
   localStorage.removeItem(MEMBER_KEY)
 }
 
+// Dev leaves this empty and relies on the Vite proxy; production points at the
+// deployed API origin via VITE_API_URL.
+const BASE = `${import.meta.env.VITE_API_URL || ''}/api`
+
 export async function api(path, { method = 'GET', body } = {}) {
   const token = getToken()
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${BASE}${path}`, {
     method,
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
